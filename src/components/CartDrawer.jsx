@@ -1,18 +1,66 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, Plus, Minus, Trash2, ShoppingBag, Receipt } from 'lucide-react'
+import { QRCodeSVG } from 'qrcode.react'
+import { X, Plus, Minus, Trash2, ShoppingBag, Receipt, QrCode, Download, CheckCircle } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import ConfirmModal from './ConfirmModal'
 
 export default function CartDrawer({ isOpen, onClose }) {
   const { cartItems, updateQuantity, removeFromCart, clearCart, subtotal } = useCart()
   const [showCheckout, setShowCheckout] = useState(false)
+  const [showQR, setShowQR] = useState(false)
   const [showClearConfirm, setShowClearConfirm] = useState(false)
+  const [invoiceData, setInvoiceData] = useState(null)
 
   const formatPrice = (price) => `₹${price.toLocaleString('en-IN')}`
 
   const gst = Math.round(subtotal * 0.18)
   const total = subtotal + gst
+
+  const generateQRData = (items, subtotalAmt, gstAmt, totalAmt) => {
+    const date = new Date().toLocaleString('en-IN', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    })
+    let data = `SECURE WORLDZ - INVOICE\n`
+    data += `===================\n`
+    data += `Date: ${date}\n\n`
+    data += `ITEMS:\n`
+    items.forEach((item, idx) => {
+      data += `${idx + 1}. ${item.name}\n`
+      data += `   Variety: ${item.variety}\n`
+      data += `   Qty: ${item.quantity} x ${formatPrice(item.price)}\n`
+      data += `   Amount: ${formatPrice(item.price * item.quantity)}\n\n`
+    })
+    data += `-------------------\n`
+    data += `Subtotal: ${formatPrice(subtotalAmt)}\n`
+    data += `GST (18%): ${formatPrice(gstAmt)}\n`
+    data += `GRAND TOTAL: ${formatPrice(totalAmt)}\n`
+    data += `===================\n`
+    data += `Thank you for shopping with Secure Worldz!`
+    return data
+  }
+
+  // BUG FIX: Restructured purchase flow into two steps:
+  // Step 1: Show QR modal (openQRModal) - does NOT clear cart
+  // Step 2: Only when user clicks "Confirm Payment", clear cart and close modal
+  // This prevents the QR modal from disappearing when cart state changes.
+
+  const openQRModal = (e) => {
+    // Stop event propagation to prevent click from bubbling to backdrop
+    if (e) e.stopPropagation()
+    const qrData = generateQRData(cartItems, subtotal, gst, total)
+    setInvoiceData(qrData)
+    setShowCheckout(false)
+    setShowQR(true)
+  }
+
+  const confirmPayment = async () => {
+    // Step 2: User explicitly confirmed payment - now clear cart and close modal
+    await clearCart()
+    setShowQR(false)
+    setInvoiceData(null)
+  }
 
   return (
     <>
@@ -217,13 +265,99 @@ export default function CartDrawer({ isOpen, onClose }) {
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  onClick={() => {
-                    clearCart()
-                    setShowCheckout(false)
-                  }}
+                  onClick={openQRModal}
                   className="w-full py-3 bg-gradient-to-r from-gold-dark via-gold to-gold-light text-charcoal font-semibold rounded-xl"
                 >
                   Complete Purchase
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showQR && invoiceData && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[70] flex items-center justify-center p-4"
+            onClick={() => setShowQR(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={e => e.stopPropagation()}
+              className="bg-charcoal-light border border-gold/20 rounded-2xl w-full max-w-sm overflow-hidden"
+            >
+              <div className="p-6 border-b border-gold/10 text-center">
+                <QrCode className="w-8 h-8 text-gold mx-auto mb-2" />
+                <h3 className="font-serif text-xl font-bold text-ivory">Payment QR Code</h3>
+                <p className="text-ivory-muted text-sm">Scan to view invoice details</p>
+              </div>
+              <div className="p-6 flex flex-col items-center">
+                <div id="invoice-qr" className="bg-white p-4 rounded-xl mb-4">
+                  <QRCodeSVG
+                    value={invoiceData}
+                    size={200}
+                    level="H"
+                    includeMargin={true}
+                    bgColor="#ffffff"
+                    fgColor="#0F0F0F"
+                  />
+                </div>
+                <p className="text-ivory-muted text-xs text-center mb-4">
+                  Scan this QR code with any QR scanner to view the complete billing details
+                </p>
+                <div className="flex gap-3 w-full mb-3">
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => {
+                      const svg = document.querySelector('#invoice-qr svg');
+                      if (svg) {
+                        const svgData = new XMLSerializer().serializeToString(svg);
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        const img = new Image();
+                        img.onload = () => {
+                          canvas.width = img.width;
+                          canvas.height = img.height;
+                          ctx.drawImage(img, 0, 0);
+                          const pngFile = canvas.toDataURL('image/png');
+                          const downloadLink = document.createElement('a');
+                          downloadLink.download = 'secure-worldz-invoice-qr.png';
+                          downloadLink.href = pngFile;
+                          downloadLink.click();
+                        };
+                        img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
+                      }
+                    }}
+                    className="flex-1 py-2.5 border border-gold/20 text-ivory-muted hover:text-ivory hover:border-gold/40 rounded-xl flex items-center justify-center gap-2 text-sm font-medium transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
+                    Save QR
+                  </motion.button>
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setShowQR(false)}
+                    className="flex-1 py-2.5 border border-gold/20 text-ivory-muted hover:text-ivory hover:border-gold/40 rounded-xl flex items-center justify-center gap-2 text-sm font-medium transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                    Close
+                  </motion.button>
+                </div>
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={confirmPayment}
+                  className="w-full py-3 bg-gradient-to-r from-gold-dark via-gold to-gold-light text-charcoal font-semibold rounded-xl flex items-center justify-center gap-2"
+                >
+                  <CheckCircle className="w-5 h-5" />
+                  Confirm Payment
                 </motion.button>
               </div>
             </motion.div>

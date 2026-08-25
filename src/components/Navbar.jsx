@@ -44,18 +44,6 @@ export default function Navbar({ onCartClick }) {
           </Link>
 
           <nav className="hidden md:flex items-center gap-8">
-            <Link
-              to="/"
-              className="text-ivory-muted hover:text-gold transition-colors text-sm font-medium"
-            >
-              Home
-            </Link>
-            <Link
-              to="/admin"
-              className="text-ivory-muted hover:text-gold transition-colors text-sm font-medium"
-            >
-              Admin
-            </Link>
             {!isAdmin && (
               <motion.button
                 whileHover={{ scale: 1.05 }}
@@ -130,13 +118,6 @@ export default function Navbar({ onCartClick }) {
                 className="block text-ivory-muted hover:text-gold transition-colors"
               >
                 Home
-              </Link>
-              <Link
-                to="/admin"
-                onClick={() => setMobileOpen(false)}
-                className="block text-ivory-muted hover:text-gold transition-colors"
-              >
-                Admin
               </Link>
             </div>
           </motion.div>
