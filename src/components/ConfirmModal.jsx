@@ -18,15 +18,15 @@ export default function ConfirmModal({ isOpen, title, message, onConfirm, onCanc
             exit={{ scale: 0.9, opacity: 0 }}
             transition={{ type: 'spring', damping: 20, stiffness: 300 }}
             onClick={e => e.stopPropagation()}
-            className="bg-charcoal-light border border-gold/20 rounded-2xl p-6 w-full max-w-sm"
+            className="bg-charcoal-light border border-gold/20 rounded-2xl p-4 sm:p-6 w-full max-w-sm"
           >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center">
-                <AlertTriangle className="w-5 h-5 text-red-400" />
+            <div className="flex items-center gap-3 mb-3 sm:mb-4">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-red-500/10 flex items-center justify-center flex-shrink-0">
+                <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-red-400" />
               </div>
-              <h3 className="font-serif text-lg font-bold text-ivory">{title}</h3>
+              <h3 className="font-serif text-base sm:text-lg font-bold text-ivory">{title}</h3>
             </div>
-            <p className="text-ivory-muted text-sm mb-6">{message}</p>
+            <p className="text-ivory-muted text-xs sm:text-sm mb-5 sm:mb-6">{message}</p>
             <div className="flex gap-3">
               <motion.button
                 whileHover={{ scale: 1.02 }}

@@ -57,17 +57,17 @@ export default function AdminLogin() {
         transition={{ duration: 0.5 }}
         className="w-full max-w-md relative"
       >
-        <div className="bg-charcoal-light border border-gold/10 rounded-2xl p-8 shadow-2xl shadow-gold/5">
-          <div className="text-center mb-8">
+        <div className="bg-charcoal-light border border-gold/10 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-gold/5">
+          <div className="text-center mb-6 sm:mb-8">
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', delay: 0.2 }}
-              className="w-16 h-16 rounded-full bg-gold/10 flex items-center justify-center mx-auto mb-4"
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gold/10 flex items-center justify-center mx-auto mb-3 sm:mb-4"
             >
-              <Gem className="w-8 h-8 text-gold" />
+              <Gem className="w-7 h-7 sm:w-8 sm:h-8 text-gold" />
             </motion.div>
-            <h1 className="font-serif text-2xl font-bold text-ivory">Admin Login</h1>
+            <h1 className="font-serif text-xl sm:text-2xl font-bold text-ivory">Admin Login</h1>
             <p className="text-ivory-muted text-sm mt-1">Secure Worldz Management</p>
           </div>
 

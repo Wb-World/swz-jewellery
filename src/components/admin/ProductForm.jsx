@@ -102,15 +102,15 @@ export default function ProductForm({ editingProduct, onCancelEdit, onSuccess })
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto px-1">
       <div className="flex items-center gap-3 mb-6">
-        <Sparkles className="w-5 h-5 text-gold" />
-        <h2 className="font-serif text-2xl font-bold text-ivory">
+        <Sparkles className="w-5 h-5 text-gold flex-shrink-0" />
+        <h2 className="font-serif text-xl sm:text-2xl font-bold text-ivory">
           {editingProduct ? 'Edit Product' : 'Add New Product'}
         </h2>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
         <div>
           <label className="block text-ivory-muted text-sm mb-2">Product Image</label>
           <motion.div
@@ -119,7 +119,7 @@ export default function ProductForm({ editingProduct, onCancelEdit, onSuccess })
             onDragLeave={() => setDragOver(false)}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`relative border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
+            className={`relative border-2 border-dashed rounded-xl p-6 sm:p-8 text-center cursor-pointer transition-all ${
               dragOver
                 ? 'border-gold bg-gold/5'
                 : 'border-gold/20 hover:border-gold/40 hover:bg-charcoal-mid/50'
@@ -137,20 +137,20 @@ export default function ProductForm({ editingProduct, onCancelEdit, onSuccess })
                 <img
                   src={form.image}
                   alt="Preview"
-                  className="w-32 h-32 rounded-xl object-cover border border-gold/20"
+                  className="w-24 h-24 sm:w-32 sm:h-32 rounded-xl object-cover border border-gold/20"
                 />
                 <p className="text-ivory-muted text-xs mt-3">Click or drop to change</p>
               </div>
             ) : (
               <div className="flex flex-col items-center">
-                <div className="w-16 h-16 rounded-full bg-gold/10 flex items-center justify-center mb-3">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gold/10 flex items-center justify-center mb-3">
                   {dragOver ? (
-                    <ImageIcon className="w-8 h-8 text-gold" />
+                    <ImageIcon className="w-6 h-6 sm:w-8 sm:h-8 text-gold" />
                   ) : (
-                    <Upload className="w-8 h-8 text-gold/60" />
+                    <Upload className="w-6 h-6 sm:w-8 sm:h-8 text-gold/60" />
                   )}
                 </div>
-                <p className="text-ivory-muted text-sm">
+                <p className="text-ivory-muted text-xs sm:text-sm">
                   Drag & drop or click to upload
                 </p>
                 <p className="text-ivory-muted/50 text-xs mt-1">PNG, JPG up to 5MB</p>
